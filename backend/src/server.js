@@ -52,11 +52,22 @@ app.use(
   })
 );
 
-// CORS multi-puerto y compatible con Hostinger, Vercel y mismo origen
-const origenesPermitidos = (process.env.CORS_ORIGIN || "")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+// CORS multi-puerto y compatible con tiendamilvariedades.com, Hostinger, Vercel y mismo origen
+const DOMINIOS_FIJOS_PERMITIDOS = [
+  "https://tiendamilvariedades.com",
+  "https://www.tiendamilvariedades.com",
+  "http://tiendamilvariedades.com",
+  "http://www.tiendamilvariedades.com",
+  "https://mil-variedades-mauve.vercel.app",
+];
+
+const origenesPermitidos = [
+  ...DOMINIOS_FIJOS_PERMITIDOS,
+  ...(process.env.CORS_ORIGIN || "")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
+];
 
 app.use(
   cors((req, callback) => {
@@ -69,6 +80,7 @@ app.use(
       esMismoHost ||
       (origin === "null" && process.env.NODE_ENV !== "production") ||
       origenesPermitidos.includes(origin) ||
+      origin.endsWith("tiendamilvariedades.com") ||
       origin.endsWith(".vercel.app") ||
       origin.endsWith(".hostingersite.com")
     ) {
@@ -107,6 +119,10 @@ const pagesPath = path.join(frontendPath, 'pages');
 app.use('/assets', express.static(path.join(frontendPath, 'assets')));
 app.use('/pages', express.static(pagesPath));
 app.use(express.static(pagesPath));
+
+app.get('/favicon.ico', (_req, res) => {
+  res.sendFile(path.join(frontendPath, 'favicon.ico'));
+});
 
 app.get(['/', '/index.html'], (_req, res) => {
   res.sendFile(path.join(pagesPath, 'index.html'));
